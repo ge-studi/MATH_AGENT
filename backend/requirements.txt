@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sympy
+python-dotenv
+google-search-results
+requests
+numpy
+scipy
+llama-index
+openai
+httpx
+qdrant-client
