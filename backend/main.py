@@ -5,7 +5,10 @@ from api.routes import router
 app = FastAPI(title="Math Routing Agent")
 
 # CORS settings for frontend
-origins = ["http://localhost:5173"]
+origins = [
+    "http://localhost:5173",                 # for local dev
+    "https://math-agent.netlify.app"        # netlify url
+]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
