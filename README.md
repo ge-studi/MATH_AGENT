@@ -1,231 +1,329 @@
-Math Routing Agent – Agentic RAG System
+# 🧮 Math Routing Agent – Agentic Math Assistant
 
-An Agentic-RAG powered Math Professor built using FastAPI, SymPy, and MCP-based Web Search.
-It receives a math question, retrieves relevant knowledge from a vector database (RAG), and if not found, performs a Model Context Protocol (MCP) web search.
-The system then generates a step-by-step solution, applies guardrails, and supports human feedback for continuous improvement.
+An AI-powered Math Assistant built with **FastAPI, React, and SymPy** that intelligently routes user queries to different solving mechanisms.
 
-🚀 Features
+The system first attempts to solve mathematical expressions using symbolic computation with **SymPy**. If a direct solution is not possible, it falls back to **web search using SerpAPI**, providing relevant educational information. The application also supports a **human feedback loop** to improve future responses and user experience.
 
-RAG (Retrieval Augmented Generation) using local knowledge base (Qdrant)
-MCP Web Search fallback via SerpAPI / Tavily
-Symbolic Solver using SymPy for accurate math reasoning
-Input/Output Guardrails (AI Gateway) to ensure safety & focus on education
-Human-in-the-Loop Feedback Layer – collects and learns from user input
-FastAPI Backend + React Frontend
-Easily Deployable on Render 
+---
 
-📁 Project Structure
-backend/
+## 🚀 Features
 
-├── main.py
+* **Symbolic Math Solving with SymPy**
 
-├── requirements.txt
+  * Solve algebraic equations
+  * Compute derivatives
+  * Compute integrals
 
-├── .env
+* **Smart Query Routing**
 
-├── api/
+  * Uses symbolic computation for mathematical problems
+  * Falls back to web search when a direct solution is unavailable
 
-│   ├── __init__.py
+* **Human-in-the-Loop Feedback**
 
-│   ├── routes.py
+  * Collects user feedback on generated responses
+  * Enables future improvements and fine-tuning
 
-│   └── utils.py
+* **FastAPI Backend**
 
-├── services/
+  * Lightweight and scalable REST API
 
-│   ├── __init__.py
+* **React Frontend**
 
-│   ├── rag_service.py
+  * Simple and interactive user interface
 
-│   └── feedback_service.py
+* **Deployable on Render & Netlify**
 
-├── models/
+  * Backend hosted on Render
+  * Frontend hosted on Netlify
 
-│   ├── __init__.py
+---
 
-│   ├── question.py
+## 📁 Project Structure
 
-│   └── feedback.py
+```text
+math-routing-agent/
 
-└── __pycache__/        # (auto-generated)
-
+├── backend/
+│   ├── main.py
+│   ├── requirements.txt
+│   ├── .env
+│   │
+│   ├── api/
+│   │   ├── __init__.py
+│   │   ├── routes.py
+│   │   └── utils.py
+│   │
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── rag_service.py
+│   │   └── feedback_service.py
+│   │
+│   └── models/
+│       ├── __init__.py
+│       ├── question.py
+│       └── feedback.py
+│
 ├── frontend/
-
-│   ├── src/
-
-│   │   ├── components/
-
-│   │   │   ├── QuestionForm.jsx
-
-│   │   │   └── FeedbackForm.jsx
-
-│   │   ├── App.jsx
-
-│   │   └── index.js
-
 │   ├── public/
-
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── QuestionForm.jsx
+│   │   │   └── FeedbackForm.jsx
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   │
 │   └── package.json
 │
 └── README.md
+```
 
-⚙️ Installation & Setup
-Clone Repository
-   
+---
+
+# ⚙️ Backend Setup
+
+## 1. Clone the Repository
+
+```bash
 git clone https://github.com/<your-username>/math-routing-agent.git
 
 cd math-routing-agent/backend
+```
 
-Create & Activate Virtual Environment
-  
+---
+
+## 2. Create a Virtual Environment
+
+```bash
 python -m venv venv
+```
 
-# Activate (Windows)
+Activate the environment:
 
+### Windows
+
+```bash
 venv\Scripts\activate
+```
 
-# or Mac/Linux
+### Git Bash
 
+```bash
+source venv/Scripts/activate
+```
+
+### macOS/Linux
+
+```bash
 source venv/bin/activate
+```
 
-Install Dependencies
+---
 
+## 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-Add Environment Variables
+---
 
-Create a .env file in /backend directory:
+## 4. Configure Environment Variables
 
-SERPER_API_KEY=your_serper_api_key_here
+Create a `.env` file inside the `backend` directory:
 
+```env
+SERPER_API_KEY=your_api_key_here
+```
 
-Run the Backend Server
+---
 
+## 5. Run the Backend Server
+
+```bash
 uvicorn main:app --reload
+```
 
+If `uvicorn` is not found:
 
-Now open the docs:
-👉 http://127.0.0.1:8000/docs
+```bash
+python -m uvicorn main:app --reload
+```
 
-💡 API Endpoints
+The API documentation will be available at:
 
-🔹 POST /ask
+```text
+http://127.0.0.1:8000/docs
+```
 
-Description: Ask a math question → returns a step-by-step answer.
+---
 
-Request Body:
+# ⚛️ Frontend Setup
 
-{
-  "question": "What is derivative of x + 1?"
-}
+Navigate to the frontend directory:
 
-
-Response:
-
-{
-  "answer": "The derivative of x + 1 is 1."
-}
-
-🔹 POST /feedback
-
-Description: Submit human feedback for a question.
-Request Body:
-
-{
-  "question": "What is derivative of x + 1?",
-  "feedback": "Good explanation"
-}
-
-
-Response:
-
-{
-  "message": "Feedback received successfully."
-}
-
-System Flow (High-Level Architecture)
-
-+-------------------+
-|   User / Frontend |
-+---------+---------+
-          |
-          v
-+---------------------+
-| FastAPI Router (/ask)|
-+---------+-----------+
-          |
-          v
-+----------------------+
-|   RAG Service Layer  |
-| (Knowledge Base + AI)|
-+---------+------------+
-          |
-     (if not found)
-          |
-          v
-+----------------------+
-|   MCP Web Search     |
-|  (SerpAPI / Tavily)  |
-+---------+------------+
-          |
-          v
-+----------------------+
-|  Human Feedback Loop |
-|  (DSPy / Logs)       |
-+----------------------+
-
-🧾 Example Queries
-Example Question	Expected Answer
-
-What is derivative of x + 1?	1
-
-Integration of x+1	x²/2 + x + C
-
-Solve 2x + 3 = 7	x = 2
-
-Find the area under y = x² from 0 to 2	8/3
-
-🧩 Human-in-the-Loop Learning
-
-The system records user feedback and uses it to:
-
-Improve responses over time
-
-Update vector embeddings in Qdrant
-
-Frontend Setup (React)
-Navigate to Frontend
+```bash
 cd frontend
+```
 
-Install Dependencies
+Install dependencies:
+
+```bash
 npm install
+```
 
-Run Development Server
+Start the development server:
+
+```bash
 npm run dev
+```
 
+Frontend runs at:
 
-Frontend runs at 👉 http://localhost:5173
+```text
+http://localhost:5173
+```
 
-🧰 Tech Stack
+---
 
-Component	Tool/Library
+# 💡 API Endpoints
 
-Backend Framework	FastAPI
+## POST `/ask`
 
-Symbolic Math	SymPy
+Submit a mathematical question.
 
-Web Search	SerpAPI / MCP
+### Request
 
-Vector Store	Qdrant
+```json
+{
+    "question": "What is the derivative of x + 1?"
+}
+```
 
-Feedback & HITL	Custom Feedback Layer / DSPy
+### Response
 
-Backend deployed on render : https://math-agent-oao3.onrender.com
+```json
+{
+    "answer": "The derivative is: 1"
+}
+```
 
-Frontend deployed on netlify : https://math-agent.netlify.app/
+---
 
+## POST `/feedback`
 
+Submit feedback for a generated response.
 
-🧑‍💻 Contributing
+### Request
 
-Feel free to fork, open issues, or submit PRs for improvements.
+```json
+{
+    "question": "What is the derivative of x + 1?",
+    "feedback": "Good explanation"
+}
+```
+
+### Response
+
+```json
+{
+    "message": "Feedback received successfully."
+}
+```
+
+---
+
+# 🔄 System Workflow
+
+```text
+User
+  │
+  ▼
+React Frontend
+  │
+  ▼
+FastAPI API (/ask)
+  │
+  ▼
+Math Routing Service
+  │
+  ├──► SymPy Solver
+  │       ├── Algebra
+  │       ├── Derivatives
+  │       └── Integrals
+  │
+  └──► Web Search Fallback
+          (SerpAPI)
+  │
+  ▼
+Response Generation
+  │
+  ▼
+Human Feedback Collection
+```
+
+---
+
+# 🧪 Example Queries
+
+| Question                              | Expected Output     |
+| ------------------------------------- | ------------------- |
+| `solve x+5=15`                        | `x = 10`            |
+| `derivative of x^2`                   | `2*x`               |
+| `what is the derivative of x^3 + 2*x` | `3*x**2 + 2`        |
+| `integral of x+1`                     | `x**2/2 + x + C`    |
+| `integrate sin(x)`                    | `-cos(x) + C`       |
+| `Who invented calculus?`              | Web search response |
+
+---
+
+# 🧠 Human-in-the-Loop Feedback
+
+The application allows users to provide feedback on generated answers.
+
+This feedback can be used to:
+
+* Improve response quality
+* Analyze user interactions
+* Support future model enhancements
+* Extend learning capabilities
+
+---
+
+# 🛠️ Tech Stack
+
+| Component              | Technology      |
+| ---------------------- | --------------- |
+| Backend                | FastAPI         |
+| Frontend               | React (Vite)    |
+| Symbolic Mathematics   | SymPy           |
+| Web Search             | SerpAPI         |
+| Environment Management | python-dotenv   |
+| Deployment             | Render, Netlify |
+
+---
+
+# 🌐 Live Demo
+
+### Backend (Render)
+
+https://math-agent-oao3.onrender.com
+
+### Frontend (Netlify)
+
+https://math-agent.netlify.app/
+
+---
+
+# 🤝 Contributing
+
+Contributions are welcome!
+
+Feel free to:
+
+* Fork the repository
+* Open issues
+* Submit pull requests
+* Suggest new features or improvements
+
+If you find a bug or have an idea to enhance the project, feel free to contribute.
